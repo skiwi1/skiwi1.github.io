@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Price Tracker | Craig</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #0b0f17;
+            --surface: #121826;
+            --surface-card: #151d2e;
+            --surface-border: #1f293d;
+            --surface-hover: #1c263b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-cyan: #38bdf8;
+            --accent-blue: #6366f1;
+            --accent-emerald: #10b981;
+            --accent-purple: #c084fc;
+            --accent-orange: #f97316;
+            --glow: rgba(56, 189, 248, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 2rem 1.5rem 4rem;
+            position: relative;
+        }
+
+        /* Ambient glows */
+        .ambient-glow {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .glow-1 { top: -100px; right: -50px; background: radial-gradient(circle, var(--accent-cyan), transparent); }
+        .glow-2 { bottom: -100px; left: -50px; background: radial-gradient(circle, var(--accent-blue), transparent); }
+
+        .container {
+            max-width: 1040px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Nav */
+        .nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--surface-border);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .back-link:hover {
+            color: var(--accent-cyan);
+        }
+
+        .badge-live {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            font-family: 'JetBrains Mono', monospace;
+            padding: 4px 10px;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-emerald);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 999px;
+        }
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-emerald);
+            box-shadow: 0 0 8px var(--accent-emerald);
+        }
+
+        /* Header titles */
+        .page-title {
+            font-size: clamp(2rem, 4vw, 2.75rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.5rem;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .page-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+            font-size: 1.05rem;
+        }
+
+        /* Summary Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2.5rem;
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--surface-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.5);
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.4rem;
+        }
+        .stat-value {
+            font-size: 1.85rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-primary);
+        }
+        .stat-meta {
+            font-size: 0.8rem;
+            color: var(--accent-emerald);
+            margin-top: 0.35rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Property Cards */
+        .properties-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        .property-card {
+            background: var(--surface-card);
+            border: 1px solid var(--surface-border);
+            border-radius: 20px;
+            padding: 1.75rem 2rem;
+            box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.4);
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .property-card:hover {
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+
+        .prop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+        .prop-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .prop-suburb {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+        .prop-type-pill {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 8px;
+        }
+
+        /* Valuations Grid */
+        .valuations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            background: rgba(11, 15, 23, 0.6);
+            border: 1px solid var(--surface-border);
+            border-radius: 14px;
+            padding: 1.25rem;
+        }
+        .val-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .val-source {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+        }
+        .val-number {
+            font-size: 1.3rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-primary);
+        }
+        .val-number.avg {
+            color: var(--accent-cyan);
+        }
+
+        /* Actions & Links */
+        .prop-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .links-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .portal-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--surface);
+            border: 1px solid var(--surface-border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .portal-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--accent-cyan);
+            background: var(--surface-hover);
+        }
+        .edit-btn {
+            background: transparent;
+            border: 1px solid var(--surface-border);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .edit-btn:hover {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+        }
+
+        /* Trends Chart Section */
+        .chart-section {
+            background: var(--surface-card);
+            border: 1px solid var(--surface-border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+        }
+        .chart-header {
+            margin-bottom: 1.5rem;
+        }
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        .chart-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--surface-border);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 480px;
+            padding: 2rem;
+        }
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.4rem;
+        }
+        .form-input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--surface-border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 1.5rem;
+        }
+        .btn-cancel {
+            background: transparent;
+            border: 1px solid var(--surface-border);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .btn-save {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <div class="container">
+        <header class="nav-header">
+            <a href="index.html" class="back-link">
+                ← Back to Home
+            </a>
+            <div class="badge-live">
+                <span class="pulse-dot"></span>
+                <span>NZ Property Watch</span>
+            </div>
+        </header>
+
+        <main>
+            <h1 class="page-title">
+                Property <span class="gradient-text">Portfolio Tracker</span>
+            </h1>
+            <p class="page-subtitle">
+                Monitoring estimated valuations across OneRoof, Trade Me Property, and homes.co.nz.
+            </p>
+
+            <!-- Overview Stats -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Portfolio Est.</div>
+                    <div class="stat-value" id="stat-total-portfolio">$0</div>
+                    <div class="stat-meta">Across 3 monitored titles</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Council RV (CV)</div>
+                    <div class="stat-value" id="stat-total-cv">$0</div>
+                    <div class="stat-meta">Rating valuations</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Market vs. CV</div>
+                    <div class="stat-value" id="stat-cv-diff">0%</div>
+                    <div class="stat-meta" id="stat-cv-desc">Aggregate variance</div>
+                </div>
+            </section>
+
+            <!-- Properties Cards -->
+            <section class="properties-list" id="properties-container">
+                <!-- Injected via JS -->
+            </section>
+
+            <!-- Price Trend Chart -->
+            <section class="chart-section">
+                <div class="chart-header">
+                    <div class="chart-title">Estimated Value Trajectory (2026)</div>
+                    <div class="chart-desc">Combined average valuation timeline across monitored properties</div>
+                </div>
+                <canvas id="portfolioChart" height="90"></canvas>
+            </section>
+        </main>
+
+        <footer>
+            skiwi1.github.io • Property updates saved locally
+        </footer>
+    </div>
+
+    <!-- Edit Valuation Modal -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal">
+            <h3 class="modal-title" id="modalPropTitle">Update Property Valuation</h3>
+            <form id="editForm">
+                <input type="hidden" id="editPropId">
+                <div class="form-group">
+                    <label class="form-label" for="editOneRoof">OneRoof Estimate ($)</label>
+                    <input type="number" id="editOneRoof" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="editTradeMe">Trade Me Estimate ($)</label>
+                    <input type="number" id="editTradeMe" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="editHomes">Homes.co.nz Estimate ($)</label>
+                    <input type="number" id="editHomes" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="editCv">Council CV ($)</label>
+                    <input type="number" id="editCv" class="form-input" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-save">Save Updates</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_PROPERTIES = [
+          {
+            "id": "monivea-17",
+            "address": "17 Monivea Place",
+            "suburb": "Dannemora / East Tamaki Heights",
+            "city": "Auckland",
+            "type": "Residential House",
+            "bedrooms": 3,
+            "bathrooms": 2,
+            "cv": 1475000,
+            "oneroof_estimate": 1440000,
+            "trademe_estimate": 1390000,
+            "homes_estimate": 1410000,
+            "last_updated": "2026-11-29",
+            "links": {
+              "oneroof": "https://www.oneroof.co.nz/search/properties?searchQuery=17+Monivea+Place+Dannemora",
+              "trademe": "https://www.trademe.co.nz/a/property/residential/sale/search?search_string=17+Monivea+Place",
+              "homes": "https://homes.co.nz/search?q=17+Monivea+Place"
+            },
+            "history": [
+              { "date": "2026-05", "avg": 1380000 },
+              { "date": "2026-08", "avg": 1400000 },
+              { "date": "2026-11", "avg": 1415000 }
+            ]
+          },
+          {
+            "id": "trentham-1-16a",
+            "address": "1/16A Trentham Road",
+            "suburb": "Papakura",
+            "city": "Auckland",
+            "type": "Cross-lease / Flat",
+            "bedrooms": 2,
+            "bathrooms": 1,
+            "cv": 585000,
+            "oneroof_estimate": 615000,
+            "trademe_estimate": 590000,
+            "homes_estimate": 605000,
+            "last_updated": "2026-11-29",
+            "links": {
+              "oneroof": "https://www.oneroof.co.nz/search/properties?searchQuery=1%2F16A+Trentham+Road+Papakura",
+              "trademe": "https://www.trademe.co.nz/a/property/residential/sale/search?search_string=1%2F16A+Trentham+Road",
+              "homes": "https://homes.co.nz/search?q=1%2F16A+Trentham+Road"
+            },
+            "history": [
+              { "date": "2026-05", "avg": 590000 },
+              { "date": "2026-08", "avg": 600000 },
+              { "date": "2026-11", "avg": 603000 }
+            ]
+          },
+          {
+            "id": "makomako-5-21",
+            "address": "5/21 Makomako Drive",
+            "suburb": "Orewa",
+            "city": "Auckland",
+            "type": "Townhouse / Unit",
+            "bedrooms": 2,
+            "bathrooms": 1,
+            "cv": 730000,
+            "oneroof_estimate": 690000,
+            "trademe_estimate": 675000,
+            "homes_estimate": 685000,
+            "last_updated": "2026-11-29",
+            "links": {
+              "oneroof": "https://www.oneroof.co.nz/search/properties?searchQuery=5%2F21+Makomako+Drive+Orewa",
+              "trademe": "https://www.trademe.co.nz/a/property/residential/sale/search?search_string=5%2F21+Makomako+Drive",
+              "homes": "https://homes.co.nz/search?q=5%2F21+Makomako+Drive"
+            },
+            "history": [
+              { "date": "2026-05", "avg": 665000 },
+              { "date": "2026-08", "avg": 675000 },
+              { "date": "2026-11", "avg": 683000 }
+            ]
+          }
+        ];
+
+        let propertiesData = [];
+
+        function formatCurrency(num) {
+            return '$' + Number(num).toLocaleString('en-NZ');
+        }
+
+        async function init() {
+            const localSaved = localStorage.getItem('skiwi_properties_data');
+            if (localSaved) {
+                try {
+                    propertiesData = JSON.parse(localSaved);
+                } catch(e) {
+                    console.error('Failed to parse local data', e);
+                }
+            }
+
+            // If nothing in localStorage, try fetch; fallback to DEFAULT_PROPERTIES if CORS or file:// blocks fetch
+            if (!propertiesData || !propertiesData.length) {
+                try {
+                    const res = await fetch('properties.json');
+                    if (res.ok) {
+                        propertiesData = await res.json();
+                    } else {
+                        propertiesData = JSON.parse(JSON.stringify(DEFAULT_PROPERTIES));
+                    }
+                } catch (err) {
+                    // Typical when opening directly as file:///
+                    propertiesData = JSON.parse(JSON.stringify(DEFAULT_PROPERTIES));
+                }
+            }
+
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            renderStats();
+            renderCards();
+            renderChart();
+        }
+
+        function renderStats() {
+            let totalEst = 0;
+            let totalCv = 0;
+
+            propertiesData.forEach(p => {
+                const avgEst = Math.round((p.oneroof_estimate + p.trademe_estimate + p.homes_estimate) / 3);
+                totalEst += avgEst;
+                totalCv += p.cv;
+            });
+
+            document.getElementById('stat-total-portfolio').textContent = formatCurrency(totalEst);
+            document.getElementById('stat-total-cv').textContent = formatCurrency(totalCv);
+
+            const diff = totalEst - totalCv;
+            const diffPct = ((diff / totalCv) * 100).toFixed(1);
+            const diffElem = document.getElementById('stat-cv-diff');
+            diffElem.textContent = (diffPct >= 0 ? '+' : '') + diffPct + '%';
+            diffElem.style.color = diff >= 0 ? 'var(--accent-emerald)' : 'var(--accent-orange)';
+            document.getElementById('stat-cv-desc').textContent = (diff >= 0 ? 'Above' : 'Below') + ' Council Valuation';
+        }
+
+        function renderCards() {
+            const container = document.getElementById('properties-container');
+            container.innerHTML = '';
+
+            propertiesData.forEach(p => {
+                const avgEst = Math.round((p.oneroof_estimate + p.trademe_estimate + p.homes_estimate) / 3);
+
+                const card = document.createElement('article');
+                card.className = 'property-card';
+                card.innerHTML = `
+                    <div class="prop-header">
+                        <div>
+                            <h2 class="prop-title">${p.address}</h2>
+                            <div class="prop-suburb">${p.suburb}, ${p.city} • ${p.bedrooms} bed, ${p.bathrooms} bath</div>
+                        </div>
+                        <span class="prop-type-pill">${p.type}</span>
+                    </div>
+
+                    <div class="valuations-grid">
+                        <div class="val-item">
+                            <span class="val-source">Estimated Avg</span>
+                            <span class="val-number avg">${formatCurrency(avgEst)}</span>
+                        </div>
+                        <div class="val-item">
+                            <span class="val-source">OneRoof</span>
+                            <span class="val-number">${formatCurrency(p.oneroof_estimate)}</span>
+                        </div>
+                        <div class="val-item">
+                            <span class="val-source">Trade Me</span>
+                            <span class="val-number">${formatCurrency(p.trademe_estimate)}</span>
+                        </div>
+                        <div class="val-item">
+                            <span class="val-source">homes.co.nz</span>
+                            <span class="val-number">${formatCurrency(p.homes_estimate)}</span>
+                        </div>
+                        <div class="val-item">
+                            <span class="val-source">Council CV</span>
+                            <span class="val-number">${formatCurrency(p.cv)}</span>
+                        </div>
+                    </div>
+
+                    <div class="prop-actions">
+                        <div class="links-group">
+                            <a href="${p.links.oneroof}" target="_blank" rel="noopener noreferrer" class="portal-btn">
+                                OneRoof ↗
+                            </a>
+                            <a href="${p.links.trademe}" target="_blank" rel="noopener noreferrer" class="portal-btn">
+                                Trade Me ↗
+                            </a>
+                            <a href="${p.links.homes}" target="_blank" rel="noopener noreferrer" class="portal-btn">
+                                homes.co.nz ↗
+                            </a>
+                        </div>
+                        <button class="edit-btn" onclick="openEditModal('${p.id}')">✏️ Update Values</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        let chartInstance = null;
+        function renderChart() {
+            const ctx = document.getElementById('portfolioChart').getContext('2d');
+            const dates = ['2026-05', '2026-08', '2026-11'];
+            
+            // Build datasets
+            const colors = ['#38bdf8', '#818cf8', '#c084fc'];
+            const datasets = propertiesData.map((p, idx) => ({
+                label: p.address,
+                data: p.history ? p.history.map(h => h.avg) : [p.oneroof_estimate, p.oneroof_estimate, p.oneroof_estimate],
+                borderColor: colors[idx % colors.length],
+                backgroundColor: colors[idx % colors.length] + '20',
+                borderWidth: 2,
+                tension: 0.3,
+                fill: false
+            }));
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['May 2026', 'Aug 2026', 'Nov 2026'],
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#94a3b8',
+                                font: { family: 'Plus Jakarta Sans', size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + formatCurrency(context.raw);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#64748b' }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: {
+                                color: '#64748b',
+                                callback: val => '$' + (val / 1000) + 'k'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function openEditModal(propId) {
+            const prop = propertiesData.find(p => p.id === propId);
+            if (!prop) return;
+
+            document.getElementById('editPropId').value = prop.id;
+            document.getElementById('modalPropTitle').textContent = `Update ${prop.address}`;
+            document.getElementById('editOneRoof').value = prop.oneroof_estimate;
+            document.getElementById('editTradeMe').value = prop.trademe_estimate;
+            document.getElementById('editHomes').value = prop.homes_estimate;
+            document.getElementById('editCv').value = prop.cv;
+
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        document.getElementById('editForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editPropId').value;
+            const prop = propertiesData.find(p => p.id === id);
+            if (prop) {
+                prop.oneroof_estimate = Number(document.getElementById('editOneRoof').value);
+                prop.trademe_estimate = Number(document.getElementById('editTradeMe').value);
+                prop.homes_estimate = Number(document.getElementById('editHomes').value);
+                prop.cv = Number(document.getElementById('editCv').value);
+                prop.last_updated = new Date().toISOString().split('T')[0];
+
+                const avg = Math.round((prop.oneroof_estimate + prop.trademe_estimate + prop.homes_estimate) / 3);
+                if (prop.history && prop.history.length) {
+                    prop.history[prop.history.length - 1].avg = avg;
+                }
+
+                localStorage.setItem('skiwi_properties_data', JSON.stringify(propertiesData));
+                renderDashboard();
+                closeModal();
+            }
+        });
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('editModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>

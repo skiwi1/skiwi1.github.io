@@ -1,0 +1,101 @@
+[
+  {
+    "id": "monivea-17",
+    "address": "17 Monivea Place",
+    "suburb": "Dannemora / East Tamaki Heights",
+    "city": "Auckland",
+    "type": "Residential House",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "cv": 1475000,
+    "oneroof_estimate": 1440000,
+    "trademe_estimate": 1390000,
+    "homes_estimate": 1410000,
+    "last_updated": "2026-11-29",
+    "links": {
+      "oneroof": "https://www.oneroof.co.nz/search/properties?searchQuery=17+Monivea+Place+Dannemora",
+      "trademe": "https://www.trademe.co.nz/a/property/residential/sale/search?search_string=17+Monivea+Place",
+      "homes": "https://homes.co.nz/search?q=17+Monivea+Place"
+    },
+    "history": [
+      {
+        "date": "2026-05",
+        "avg": 1380000
+      },
+      {
+        "date": "2026-08",
+        "avg": 1400000
+      },
+      {
+        "date": "2026-11",
+        "avg": 1413333
+      }
+    ]
+  },
+  {
+    "id": "trentham-1-16a",
+    "address": "1/16A Trentham Road",
+    "suburb": "Papakura",
+    "city": "Auckland",
+    "type": "Cross-lease / Flat",
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "cv": 585000,
+    "oneroof_estimate": 615000,
+    "trademe_estimate": 590000,
+    "homes_estimate": 605000,
+    "last_updated": "2026-11-29",
+    "links": {
+      "oneroof": "https://www.oneroof.co.nz/search/properties?searchQuery=1%2F16A+Trentham+Road+Papakura",
+      "trademe": "https://www.trademe.co.nz/a/property/residential/sale/search?search_string=1%2F16A+Trentham+Road",
+      "homes": "https://homes.co.nz/search?q=1%2F16A+Trentham+Road"
+    },
+    "history": [
+      {
+        "date": "2026-05",
+        "avg": 590000
+      },
+      {
+        "date": "2026-08",
+        "avg": 600000
+      },
+      {
+        "date": "2026-11",
+        "avg": 603333
+      }
+    ]
+  },
+  {
+    "id": "makomako-5-21",
+    "address": "5/21 Makomako Drive",
+    "suburb": "Orewa",
+    "city": "Auckland",
+    "type": "Townhouse / Unit",
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "cv": 730000,
+    "oneroof_estimate": 690000,
+    "trademe_estimate": 675000,
+    "homes_estimate": 685000,
+    "last_updated": "2026-11-29",
+    "links": {
+      "oneroof": "https://www.oneroof.co.nz/search/properties?searchQuery=5%2F21+Makomako+Drive+Orewa",
+      "trademe": "https://www.trademe.co.nz/a/property/residential/sale/search?search_string=5%2F21+Makomako+Drive",
+      "homes": "https://homes.co.nz/search?q=5%2F21+Makomako+Drive"
+    },
+    "history": [
+      {
+        "date": "2026-05",
+        "avg": 665000
+      },
+      {
+        "date": "2026-08",
+        "avg": 675000
+      },
+      {
+        "date": "2026-11",
+        "avg": 683333
+      }
+    ]
+  }
+]

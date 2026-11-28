@@ -1,0 +1,39 @@
+name: Weekly Property Price Update
+
+on:
+  schedule:
+    # Runs every Sunday at 00:00 UTC (13:00 NZDT)
+    - cron: '0 0 * * 0'
+  workflow_dispatch: # Allows manual trigger from the GitHub Actions tab anytime
+
+permissions:
+  contents: write
+
+jobs:
+  update-prices:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run property update script
+        run: |
+          python scripts/update_properties.py
+
+      - name: Commit and push if updated
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add properties.json
+          if git diff --staged --quiet; then
+            echo "No changes in property values to commit."
+          else
+            git commit -m "chore: automated weekly property value update [skip ci]"
+            git push
+          fi
