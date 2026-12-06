@@ -11,7 +11,7 @@
     "oneroof_estimate": 1440000,
     "trademe_estimate": 1390000,
     "homes_estimate": 1410000,
-    "last_updated": "2026-11-29",
+    "last_updated": "2026-12-06",
     "links": {
       "oneroof": "https://www.oneroof.co.nz/search/properties?searchQuery=17+Monivea+Place+Dannemora",
       "trademe": "https://www.trademe.co.nz/a/property/residential/sale/search?search_string=17+Monivea+Place",
@@ -29,6 +29,10 @@
       {
         "date": "2026-11",
         "avg": 1413333
+      },
+      {
+        "date": "2026-12",
+        "avg": 1413333
       }
     ]
   },
@@ -44,7 +48,7 @@
     "oneroof_estimate": 610000,
     "trademe_estimate": 590000,
     "homes_estimate": 615000,
-    "last_updated": "2026-11-29",
+    "last_updated": "2026-12-06",
     "links": {
       "oneroof": "https://www.oneroof.co.nz/search/properties?searchQuery=1%2F16A+Trentham+Road+Papakura",
       "trademe": "https://www.trademe.co.nz/a/property/residential/sale/search?search_string=1%2F16A+Trentham+Road",
@@ -62,6 +66,10 @@
       {
         "date": "2026-11",
         "avg": 605000
+      },
+      {
+        "date": "2026-12",
+        "avg": 605000
       }
     ]
   },
@@ -77,7 +85,7 @@
     "oneroof_estimate": 620000,
     "trademe_estimate": 630000,
     "homes_estimate": 650000,
-    "last_updated": "2026-11-29",
+    "last_updated": "2026-12-06",
     "links": {
       "oneroof": "https://www.oneroof.co.nz/search/properties?searchQuery=5%2F21+Makomako+Drive+Orewa",
       "trademe": "https://www.trademe.co.nz/a/property/residential/sale/search?search_string=5%2F21+Makomako+Drive",
@@ -94,6 +102,10 @@
       },
       {
         "date": "2026-11",
+        "avg": 633333
+      },
+      {
+        "date": "2026-12",
         "avg": 633333
       }
     ]
